@@ -1,4 +1,4 @@
-async def analyze_inventory(state, runtime):
+async def sales_warehouse_agent(state, runtime):
 
     analysis = []
 

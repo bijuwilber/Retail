@@ -1,16 +1,32 @@
-from dotenv import load_dotenv
-load_dotenv()
-import os
+from contextlib import asynccontextmanager
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 
-from app.routers import retail, vectors
+from app.routers import retail
+from database.db import close_pool, init_pool
 
-import os
+load_dotenv()
 
 print(os.getenv("LANGSMITH_API_KEY"))
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Startup
+    print("Initializing DB pool...")
+    init_pool()
+    print("DB pool initialized")
+
+    yield
+
+    # Shutdown
+    print("Closing DB pool...")
+    close_pool()
+    print("DB pool closed")
+
+
+app = FastAPI(lifespan=lifespan)
 
 
 @app.get("/")

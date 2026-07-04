@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from database.db import get_connection, release_connection
-from graphs.retailgraph import invoke_retail
+from graphs.supergraph import invoke_retail
 
 logger = logging.getLogger(__name__)
 router = APIRouter()

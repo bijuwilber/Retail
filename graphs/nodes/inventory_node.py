@@ -2,14 +2,13 @@ from database.fetch_data import _fetch_products_from_db
 from datasets.products import PRODUCTS
 
 
-
 async def fetch_inventory(state, runtime):
 
     products = state.get("products")
     if not products:
         products = _fetch_products_from_db() or PRODUCTS
 
-    analysis = []
+    analysis = [] 
 
     for product in products:
         stock = product.get("stock", 0)

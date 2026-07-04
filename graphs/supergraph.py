@@ -4,9 +4,10 @@ from langgraph.graph import START, END
 from typing_extensions import TypedDict
 
 from .nodes.getproducts import get_products
-from .nodes.analyze_inventory import analyze_inventory
-from .nodes.generate_recommendation import generate_recommendation
-from .nodes.understand_intent import understand_intent
+from .nodes.inventory_node import analyze_inventory
+from .nodes.procurement_agent import procurement_agent
+from .nodes.sales_warehouse_agent import sales_warehouse_agent
+from .nodes.supervisor import route_supervisor
 from schemas.inventory import (
     Product,
     InventoryAnalysis,
@@ -37,36 +38,42 @@ def compile_everything():
         context_schema=ContextSchema,
     )
 
-    graph.add_node("get_products", get_products)
+    graph.add_node("procurement_agent", procurement_agent)
 
     graph.add_node("analyze_inventory",analyze_inventory)
 
-    graph.add_node("generate_recommendation",generate_recommendation)
-    graph.add_node(
-    "understand_intent",
-    understand_intent,
+    graph.add_node("sales_warehouse_agent",sales_warehouse_agent)
+    graph.add_node( 
+    "supervisor",
+    route_supervisor,
 )
     graph.add_edge(
         START,
-        "understand_intent",
+        "supervisor",
     )
-
+    graph.add_conditional_edges(
+        "supervisor",
+        route_supervisor,  # The routing function defined above
+        {
+            "analyze_inventory": "analyze_inventory",
+            "procurement_agent": "procurement_agent",
+            "sales_warehouse_agent": "sales_warehouse_agent",
+            END: END
+        }
+    )
     graph.add_edge(
-        "understand_intent",
-        "get_products",
+        "analyze_inventory",
+        "END",
     )
     # graph.add_edge(START, "get_products")
 
     graph.add_edge(
-        "get_products",
-        "analyze_inventory"
+        "procurement_agent",
+        "END"
     )
+
     graph.add_edge(
-        "analyze_inventory",
-        "generate_recommendation"
-    )
-    graph.add_edge(
-        "generate_recommendation",
+        "sales_warehouse_agent",
         END
     )
 
